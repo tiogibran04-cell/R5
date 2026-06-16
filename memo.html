@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Greetings System</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .dashboard {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .module {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.4s ease;
+        }
+
+        .module:hover {
+            transform: translateY(-8px);
+            border-color: #38bdf8;
+            box-shadow: 0 10px 30px rgba(56, 189, 248, 0.15);
+        }
+
+        .module h2 {
+            font-size: 1.1rem;
+            color: #e2e8f0;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 999px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            background: #0f172a;
+        }
+
+        .badge.primitive {
+            color: #34d399;
+            border: 1px solid #059669;
+        }
+
+        .badge.reference {
+            color: #f43f5e;
+            border: 1px solid #e11d48;
+        }
+
+        button {
+            width: 100%;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+            margin-bottom: 1.5rem;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background: #2563eb;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .terminal {
+            background: #020617;
+            border-radius: 8px;
+            padding: 1.25rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            overflow-x: auto;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .log-label { color: #64748b; }
+        .log-value { color: #f8fafc; font-weight: 700;}
+        .log-highlight { color: #fcd34d; font-weight: 700; }
+        .log-status { font-weight: 700; margin-top: 0.5rem; }
+
+    </style>
+</head>
+<body>
+
+    <div class="dashboard">
+        <div class="header">
+            <h1>Memory Allocation System</h1>
+        </div>
+
+        <div class="grid">
+            <div class="module">
+                <h2>Module 1 <span class="badge primitive">PASS BY VALUE</span></h2>
+                <button onclick="executePrimitive()">Run greetings_1()</button>
+                <div class="terminal" id="term-1">
+                    <div style="color: #475569;">System standing by. Awaiting execution...</div>
+                </div>
+            </div>
+
+            <div class="module">
+                <h2>Module 2 <span class="badge reference">PASS BY REFERENCE</span></h2>
+                <button onclick="executeReference()">Run greetings_2()</button>
+                <div class="terminal" id="term-2">
+                    <div style="color: #475569;">System standing by. Awaiting execution...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const greetings_1 = function(name) {
+            name = "Mr. " + name;
+            return `Hello ${name}, have a nice day`;
+        };
+
+        const greetings_2 = (personObj) => {
+            personObj.name = "Mr. " + personObj.name;
+            return `Hello ${personObj.name}, have a nice day`;
+        };
+
+        const executePrimitive = () => {
+            let studentName = "Tio Gibran";
+            let beforeValue = studentName;
+            
+            let resultString = greetings_1(studentName);
+            
+            let afterValue = studentName;
+
+            let terminal = document.getElementById('term-1');
+            let isUnchanged = (beforeValue === afterValue);
+            
+            terminal.innerHTML = `
+                <div><span class="log-label">[INITIAL] Variable    :</span> <span class="log-value">"${beforeValue}"</span></div>
+                <div><span class="log-label">[EXECUTE] Return Val  :</span> <span class="log-highlight">${resultString}</span></div>
+                <div><span class="log-label">[FINAL]   Variable    :</span> <span class="log-value">"${afterValue}"</span></div>
+                <div class="log-status" style="color: ${isUnchanged ? '#34d399' : '#f43f5e'}">
+                    ${isUnchanged ? '>> STATUS: SUCCESS. ORIGINAL VARIABLE INTACT.' : '>> STATUS: FAILED.'}
+                </div>
+            `;
+        };
+
+        const executeReference = () => {
+            let studentData = { name: "Tio Gibran" };
+            let beforeValue = studentData.name;
+            
+            let resultString = greetings_2(studentData);
+            
+            let afterValue = studentData.name;
+
+            let terminal = document.getElementById('term-2');
+            let isMutated = (beforeValue !== afterValue);
+            
+            terminal.innerHTML = `
+                <div><span class="log-label">[INITIAL] Object.name :</span> <span class="log-value">"${beforeValue}"</span></div>
+                <div><span class="log-label">[EXECUTE] Return Val  :</span> <span class="log-highlight">${resultString}</span></div>
+                <div><span class="log-label">[FINAL]   Object.name :</span> <span class="log-value">"${afterValue}"</span></div>
+                <div class="log-status" style="color: ${isMutated ? '#f43f5e' : '#34d399'}">
+                    ${isMutated ? '>> STATUS: MUTATED. ORIGINAL OBJECT CHANGED.' : '>> STATUS: FAILED.'}
+                </div>
+            `;
+        };
+    </script>
+</body>
+</html>
